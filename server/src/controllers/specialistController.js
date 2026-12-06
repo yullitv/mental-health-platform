@@ -1,4 +1,5 @@
 const prisma = require("../prisma");
+const { createNotification } = require("../utils/notificationHelper");
 const { getGeminiClient } = require("../utils/geminiClient");
 const {
   uploadBuffer,
@@ -171,6 +172,17 @@ exports.verifySpecialist = async (req, res) => {
       where: { id },
       data: { verificationStatus: status },
     });
+
+    if (status === "APPROVED") {
+      await createNotification({
+        userId: updated.userId,
+        type: "SPECIALIST_APPROVED",
+        title: "Профіль підтверджено",
+        message:
+          "Адміністратор перевірив документи. Профіль тепер відображається в каталозі спеціалістів.",
+        link: "/specialist-profile",
+      });
+    }
 
     res.status(200).json(updated);
   } catch (error) {
