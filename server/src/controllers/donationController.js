@@ -94,8 +94,9 @@ async function checkBankConfirmation(
 
   try {
     const to = new Date();
-    const from = new Date(session.createdAt);
-    from.setDate(from.getDate() - 1); // невеликий запас до створення сесії
+    // Переказ не може бути зроблений раніше, ніж створено сесію (код сесії
+    // з'являється лише після бронювання). Хвилина запасу - на розбіжність годинників.
+    const from = new Date(new Date(session.createdAt).getTime() - 60 * 1000);
 
     const statement = await fetchJarStatement(
       fundraiser.monobankJarId,
@@ -111,9 +112,11 @@ async function checkBankConfirmation(
     });
     const usedIds = new Set(usedTransactions.map((d) => d.bankTransactionId));
 
+    const fromSeconds = Math.floor(from.getTime() / 1000);
     const candidates = statement.filter(
       (tx) =>
         tx.amount > 0 &&
+        tx.time >= fromSeconds &&
         Math.abs(tx.amount - amountKopecks) <= tolerance &&
         !usedIds.has(tx.id),
     );
@@ -123,13 +126,10 @@ async function checkBankConfirmation(
       `${tx.description || ""} ${tx.comment || ""}`.toUpperCase();
     const codeMatch = candidates.find((tx) => txText(tx).includes(paymentCode));
 
-    let match = null;
-    if (codeMatch) {
-      // Код у коментарі - однозначний збіг, навіть якщо кандидатів кілька.
-      match = codeMatch;
-    } else if (candidates.length === 1) {
-      match = candidates[0];
-    }
+    // Автоматично підтверджуємо лише переказ із кодом сесії в коментарі.
+    // Банка фонду публічна: переказ тієї ж суми без коду міг зробити будь-хто,
+    // тому такий донат іде на ручну перевірку за скриншотом.
+    const match = codeMatch || null;
 
     if (match) {
       return { bankConfirmed: true, bankTransactionId: match.id };
