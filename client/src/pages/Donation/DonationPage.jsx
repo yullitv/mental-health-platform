@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
 import { API_BASE_URL } from "../../api/config";
 import { getPaymentCode } from "../../utils/paymentCode";
+import { SUPPORT_EMAIL } from "../../constants/support";
 
 const DonationPage = () => {
   const { id } = useParams();
@@ -12,6 +13,7 @@ const DonationPage = () => {
   const [fundraisers, setFundraisers] = useState([]);
   const [fundraiserId, setFundraiserId] = useState("");
   const [amount, setAmount] = useState("");
+  const [recommendedAmount, setRecommendedAmount] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -35,6 +37,28 @@ const DonationPage = () => {
 
     loadFundraisers();
   }, []);
+
+  useEffect(() => {
+    const loadSession = async () => {
+      try {
+        const token = await getToken();
+        const response = await fetch(`${API_BASE_URL}/sessions/${id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        const rate = data.specialist?.hourlyRate;
+        if (rate != null && rate > 0) {
+          setRecommendedAmount(rate);
+          setAmount((prev) => (prev === "" ? String(rate) : prev));
+        }
+      } catch (err) {
+        console.error("❌ Помилка завантаження сесії:", err);
+      }
+    };
+
+    loadSession();
+  }, [id, getToken]);
 
   const selectedFundraiser = fundraisers.find((f) => f.id === fundraiserId);
   const paymentCode = getPaymentCode(id);
@@ -270,9 +294,15 @@ const DonationPage = () => {
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             className="w-full border border-border rounded-xl px-3 py-2 bg-canvas"
-            placeholder="500"
+            placeholder={recommendedAmount ? String(recommendedAmount) : "200"}
             required
           />
+          {recommendedAmount && (
+            <p className="text-sm text-ink mt-1">
+              Рекомендований донат спеціаліста: {recommendedAmount} грн. Можна
+              менше – донат добровільний.
+            </p>
+          )}
           <p className="text-xs text-muted mt-1">
             Вкажи суму так, як ти її перекажеш - ми звіримо її з реальним
             переказом у банку.

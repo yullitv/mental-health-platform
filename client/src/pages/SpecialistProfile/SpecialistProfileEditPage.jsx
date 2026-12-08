@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@clerk/clerk-react";
 import { API_BASE_URL } from "../../api/config";
 import { AI_STATUS_LABELS } from "../../constants/specialistVerification";
+import { SUPPORT_EMAIL } from "../../constants/support";
 
 const CONCERN_OPTIONS = [
   { value: "anxiety", label: "Тривожність" },
@@ -231,6 +232,18 @@ const SpecialistProfileEditPage = () => {
           Ці дані бачать клієнти на твоїй публічній картці, а адміністратор -
           під час розгляду заявки на верифікацію.
         </p>
+        {profile?.verificationStatus === "REJECTED" && (
+          <p className="text-sm text-danger mt-2">
+            Заявку відхилено. Можна оновити дані чи документи й подати знову.
+            Не згодні з рішенням? Напишіть нам:{" "}
+            <a
+              href={`mailto:${SUPPORT_EMAIL}`}
+              className="font-semibold underline"
+            >
+              {SUPPORT_EMAIL}
+            </a>
+          </p>
+        )}
       </div>
 
       {notice && (
