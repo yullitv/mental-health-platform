@@ -1,9 +1,25 @@
-import { SignedIn, SignedOut, UserButton } from "@clerk/clerk-react";
+import { SignedIn, SignedOut, UserButton, useUser } from "@clerk/clerk-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../../context/ThemeContext";
+import { useCurrentUser } from "../../context/CurrentUserContext";
+
+const ROLE_LABELS = {
+  CLIENT: "Клієнт",
+  SPECIALIST: "Спеціаліст",
+  ADMIN: "Адміністратор",
+};
 
 const Header = () => {
   const { theme, toggleTheme } = useTheme();
+  const { user } = useUser();
+  const { dbUser } = useCurrentUser();
+
+  const fullName =
+    [dbUser?.firstName, dbUser?.lastName].filter(Boolean).join(" ") ||
+    user?.fullName ||
+    user?.primaryEmailAddress?.emailAddress ||
+    "";
+  const roleLabel = ROLE_LABELS[dbUser?.role];
 
   return (
     <header className="p-4 w-full flex justify-between items-center bg-surface border-b border-border absolute top-0">
@@ -39,6 +55,16 @@ const Header = () => {
           </Link>
         </SignedOut>
         <SignedIn>
+          {fullName && (
+            <div className="hidden sm:flex flex-col items-end leading-tight">
+              <span className="text-sm font-semibold text-ink max-w-[200px] truncate">
+                {fullName}
+              </span>
+              {roleLabel && (
+                <span className="text-xs text-muted">{roleLabel}</span>
+              )}
+            </div>
+          )}
           <UserButton afterSignOutUrl="/" />
         </SignedIn>
       </div>
