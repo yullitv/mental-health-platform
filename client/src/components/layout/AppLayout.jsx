@@ -2,6 +2,7 @@ import { Outlet, NavLink, Link } from "react-router-dom";
 import Header from "./Header";
 import { useCurrentUser } from "../../context/CurrentUserContext";
 import { useNotifications } from "../../context/NotificationContext";
+import { SUPPORT_EMAIL } from "../../constants/support";
 
 const baseNavItems = [
   { to: "/", label: "Головна" },
@@ -70,6 +71,16 @@ const AppLayout = () => {
       <main className="flex-1 px-4 pb-8">
         <Outlet />
       </main>
+
+      <footer className="px-4 py-4 pb-20 text-center text-xs text-muted border-t border-border">
+        Питання чи не згодні з рішенням адміністратора? Напишіть нам:{" "}
+        <a
+          href={`mailto:${SUPPORT_EMAIL}`}
+          className="font-semibold text-primary hover:underline"
+        >
+          {SUPPORT_EMAIL}
+        </a>
+      </footer>
 
       {(!dbUser || dbUser.role === "CLIENT") && (
         <Link

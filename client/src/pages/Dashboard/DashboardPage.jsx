@@ -157,6 +157,19 @@ const DashboardPage = () => {
                     {donation.amount ? `${donation.amount} грн · ` : ""}
                     {donation.fundraiser?.name}
                   </p>
+                  {donation.session?.specialist?.hourlyRate != null && (
+                    <p
+                      className={`text-xs ${
+                        donation.amount < donation.session.specialist.hourlyRate
+                          ? "text-accent"
+                          : "text-muted"
+                      }`}
+                    >
+                      Рекомендовано: {donation.session.specialist.hourlyRate} грн
+                      {donation.amount < donation.session.specialist.hourlyRate &&
+                        " · менше рекомендованого (донат добровільний)"}
+                    </p>
+                  )}
                   {donation.proofUrl ? (
                     <a
                       href={donation.proofUrl}

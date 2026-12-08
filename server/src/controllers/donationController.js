@@ -6,6 +6,8 @@ const { fetchJarStatement } = require("../utils/monobankClient");
 const { getPaymentCode } = require("../utils/paymentCode");
 const { uploadBuffer, getPresignedUrl } = require("../utils/r2Client");
 
+const SUPPORT_EMAIL =
+  process.env.SUPPORT_EMAIL || "ia14.litvin.yulia@gmail.com";
 const DONATION_SCREENING_MODEL = "gemini-3.7-flash";
 
 const DONATION_SCREENING_SYSTEM_INSTRUCTION = `Ти - асистент попереднього скринінгу підтверджень донату для платформи психологічної підтримки "Опора". Клієнт надсилає скріншот банківського переказу як доказ донату в благодійний фонд перед сесією. Твоє завдання - ДОПОМОГТИ людині, яка перевіряє донат, а не замінити її рішення.
@@ -474,6 +476,7 @@ exports.getPendingDonations = async (req, res) => {
             client: {
               select: { firstName: true, lastName: true, email: true },
             },
+            specialist: { select: { hourlyRate: true } },
           },
         },
         fundraiser: { select: { name: true } },
@@ -588,7 +591,7 @@ exports.rejectDonation = async (req, res) => {
       userId: donation.session.clientId,
       type: "DONATION_REJECTED",
       title: "Донат відхилено",
-      message: "Ваше підтвердження донату відхилено. Спробуйте подати знову.",
+      message: `Ваше підтвердження донату відхилено. Спробуйте подати знову. Не згодні з рішенням? Напишіть нам: ${SUPPORT_EMAIL}`,
       link: `/dashboard`,
     });
 
